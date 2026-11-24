@@ -1,0 +1,54 @@
+# On a version tag: PRI has no evaluation image (a hosted sandbox instead, decision D4), so the
+# release is the diligence pack: an SPDX SBOM of this repository, the latest attested benchmark result,
+# CLAIMS.md, OPEN-FINDINGS.md and the Licence Agreement pointer, attested and attached to a DRAFT
+# release for a maintainer to review and publish. The sealed source is not used here.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  diligence-pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+
+      - name: Assemble the diligence pack
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          mkdir -p pack
+          mv sbom.spdx.json pack/
+          ./.github/scripts/diligence-pack.sh pack
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: pack/*
+
+      - name: Create a draft release (a maintainer reviews and publishes it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --draft --verify-tag --title "PRI $TAG" --notes-file pack/RELEASE-NOTES.md pack/*
