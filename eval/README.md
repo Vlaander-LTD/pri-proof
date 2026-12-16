@@ -1,12 +1,8 @@
-# Evaluation: hosted sandbox
+# Evaluation
 
-PRI is a TypeScript web service, so no evaluation image is published (decision D4).
-Vlaander runs a hosted sandbox from the sealed source for the evaluation period; ask sales@vlaander.com for
-access. The sandbox holds no production data, is reset when the evaluation ends, and is not licensed
-for production use. A licence is at https://www.vlaander.com/products/pri/.
+No evaluation is available before purchase. PRI is a TypeScript web service, so no evaluation image is
+built, and there is no hosted sandbox today.
 
-The acceptance suite runs against it:
-
-```bash
-ACCEPTANCE_BASE_URL=<sandbox URL> ./acceptance/run.sh
-```
+To judge it before buying, read Vlaander's measured figures and open findings on the product page,
+https://www.vlaander.com/products/pri/, and [`CLAIMS.md`](../CLAIMS.md) and
+[`OPEN-FINDINGS.md`](../OPEN-FINDINGS.md) in this repository.
